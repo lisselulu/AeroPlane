@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aero Trips</title>
+  <meta name="theme-color" content="#4db8f0">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="scenery" aria-hidden="true">
+    <i class="bubble b1"></i><i class="bubble b2"></i><i class="bubble b3"></i><i class="bubble b4"></i><i class="bubble b5"></i>
+    <svg class="hills" viewBox="0 0 1440 220" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b7ec6a"/><stop offset="1" stop-color="#4ea82a"/></linearGradient>
+        <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fdc4f"/><stop offset="1" stop-color="#2f8a2a"/></linearGradient>
+      </defs>
+      <path fill="url(#g1)" d="M0 120C220 40 430 60 640 120S1100 190 1440 70V220H0Z"/>
+      <path fill="url(#g2)" d="M0 180C260 110 520 200 780 165S1220 100 1440 165V220H0Z"/>
+    </svg>
+  </div>
+
+  <header class="glass topbar">
+    <div class="brand"><span class="orb"></span>Aero Trips</div>
+    <div class="trip-controls">
+      <select id="tripSelect" aria-label="Choose trip"></select>
+      <button class="btn small" data-action="trip-edit">Edit</button>
+      <button class="btn small green" data-action="trip-new">+ New trip</button>
+      <button class="btn small" data-action="export">Export</button>
+      <button class="btn small" data-action="import">Import</button>
+      <input type="file" id="importFile" accept="application/json,.json" hidden>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button data-view="map">Map</button>
+    <button data-view="calendar">Calendar</button>
+    <button data-view="notes">Notes</button>
+    <button data-view="journal">Journal</button>
+    <button data-view="todo">To-do</button>
+  </nav>
+
+  <main>
+    <section id="view-map" class="view">
+      <div class="map-layout">
+        <div class="glass map-card">
+          <div class="map-tools">
+            <form id="searchForm">
+              <input id="searchInput" type="search" placeholder="Search a place, e.g. Hobbiton" aria-label="Search a place">
+              <button class="btn small" type="submit">Search</button>
+            </form>
+            <button class="btn small green" id="dropPin">Drop a pin</button>
+            <label class="check"><input type="checkbox" id="roads"> Follow roads</label>
+          </div>
+          <div id="searchResults" class="results" hidden></div>
+          <div id="map"></div>
+          <p class="hint" id="mapHint"></p>
+        </div>
+        <aside class="glass side">
+          <div id="dayFilter" class="chips"></div>
+          <div id="placeList"></div>
+          <button class="btn green wide" data-action="item-new">+ Add activity</button>
+        </aside>
+      </div>
+    </section>
+
+    <section id="view-calendar" class="view">
+      <div class="glass panel" id="calPanel">
+        <div class="cal-head">
+          <div class="seg" id="calMode">
+            <button data-mode="day">Day</button>
+            <button data-mode="week">Week</button>
+            <button data-mode="trip">Whole trip</button>
+          </div>
+          <div class="cal-nav">
+            <button class="btn small" data-action="cal-prev" aria-label="Previous">&lsaquo;</button>
+            <strong id="calTitle"></strong>
+            <button class="btn small" data-action="cal-next" aria-label="Next">&rsaquo;</button>
+          </div>
+          <div>
+            <button class="btn small" data-action="cal-expand" id="expandBtn">Expand</button>
+            <button class="btn small green" data-action="item-new">+ Activity</button>
+          </div>
+        </div>
+        <div id="calBody"></div>
+      </div>
+    </section>
+
+    <section id="view-notes" class="view">
+      <div class="glass panel">
+        <div class="panel-head"><h2>Notes</h2><button class="btn small green" data-action="note-new">+ New note</button></div>
+        <div id="notesGrid" class="grid"></div>
+      </div>
+    </section>
+
+    <section id="view-journal" class="view">
+      <div class="glass panel">
+        <div class="panel-head"><h2>Journal</h2></div>
+        <div id="journalList"></div>
+      </div>
+    </section>
+
+    <section id="view-todo" class="view">
+      <div class="glass panel narrow">
+        <div class="panel-head"><h2>To-do</h2><span id="todoCount"></span></div>
+        <div class="progress"><span id="todoBar"></span></div>
+        <form id="todoForm" class="row">
+          <input id="todoText" placeholder="Add a task" required aria-label="Task">
+          <input id="todoGroup" placeholder="List (e.g. Packing)" list="groups" aria-label="List name">
+          <datalist id="groups"></datalist>
+          <input id="todoDue" type="date" aria-label="Due date">
+          <button class="btn green" type="submit">Add</button>
+        </form>
+        <div id="todoList"></div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="itemDialog">
+    <form method="dialog" id="itemForm">
+      <h3 id="itemHeading">Activity</h3>
+      <label>Title <input name="title" required></label>
+      <div class="row">
+        <label>Type
+          <select name="type">
+            <option value="sight">Sightseeing</option>
+            <option value="activity">Activity</option>
+            <option value="food">Food</option>
+            <option value="stay">Stay</option>
+            <option value="travel">Travel</option>
+          </select>
+        </label>
+        <label>Day <select name="day"></select></label>
+      </div>
+      <div class="row">
+        <label>Starts <input name="start" type="time"></label>
+        <label>Ends <input name="end" type="time"></label>
+      </div>
+      <label>Place name <input name="place"></label>
+      <div class="row">
+        <label>Latitude <input name="lat" type="number" step="any" min="-90" max="90"></label>
+        <label>Longitude <input name="lng" type="number" step="any" min="-180" max="180"></label>
+      </div>
+      <button type="button" class="btn small" id="pickOnMap">Pick location on map</button>
+      <label>Notes, booking refs, links <textarea name="notes" rows="3"></textarea></label>
+      <div class="actions">
+        <button type="button" class="btn red" id="itemDelete">Delete</button>
+        <span></span>
+        <button type="button" class="btn" data-close>Cancel</button>
+        <button class="btn green" value="save">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="tripDialog">
+    <form method="dialog" id="tripForm">
+      <h3 id="tripHeading">Trip</h3>
+      <label>Trip name <input name="name" required></label>
+      <div class="row">
+        <label>First day <input name="start" type="date" required></label>
+        <label>Number of days <input name="days" type="number" min="1" max="90" required></label>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn red" id="tripDelete">Delete trip</button>
+        <span></span>
+        <button type="button" class="btn" data-close>Cancel</button>
+        <button class="btn green" value="save">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" role="status" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="sample-nz.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
