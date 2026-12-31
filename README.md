@@ -1,28 +1,10 @@
 # Aero Trips
 
-A trip planner with a map, calendar, notes, journal and to-do list. No server and no build step.
-
-## Put it on GitHub Pages
-1. Sign in to GitHub and create a new **public** repository, e.g. `trip-planner`.
-2. Choose **uploading an existing file**, drag in all the files from this folder (not the zip itself), and commit.
-3. Open **Settings > Pages**. Under "Build and deployment" pick **Deploy from a branch**, then branch `main`, folder `/ (root)`, and save.
-4. After a minute or two your app is at `https://YOUR-USERNAME.github.io/trip-planner/`.
-
-On your phone, open that link and use "Add to Home Screen".
+Hello! This is a quick and easy trip planner with a map, calendar, notes, journal and to-do list. No server and no build step. (It's mainly for personal use)
 
 ## Your data
 - Everything you type is saved in the browser on that device. It is not uploaded to GitHub.
 - Devices do not sync. Use **Export** on one and **Import** on the other.
-- Export now and then as a backup: clearing browser data erases your trips.
-- The repository is public, so keep booking numbers and passport details out of the code files.
-
-## Using it
-- **Map:** search, or "Drop a pin". Click a place in the list to find it, click again to edit.
-  Dashed lines join stops in order. "Follow roads" draws driving routes and estimates.
-- **Calendar:** Day, Week or Whole trip. Click a day heading to zoom in, or an empty slot to add.
-- **Edit** (top bar) changes the trip name, start date and length.
-
-## Changing the starter trip
-Edit `sample-nz.js`. It only applies to browsers with no saved data.
+- Recommended to export every now and then as a backup: clearing browser data erases your trips.
 
 Map data and search: OpenStreetMap. Road routes: the OSRM demo server (fine for light personal use).
