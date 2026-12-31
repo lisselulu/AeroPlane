@@ -244,7 +244,11 @@ function timeGrid(days) {
   const first = Math.min(7, ...timed.map((i) => Math.floor(mins(i.start) / 60)));
   const hours = Array.from({ length: 24 - first }, (_, k) => first + k);
   const head = days.map((d) => `<button class="col-head" data-goto="${d}" style="--c:${dayColor(d)}"><b>Day ${d + 1}</b><small>${esc(fmt(d))}</small></button>`).join('');
+<<<<<<< HEAD
   const anytime = days.map((d) => `<div>${itemsOn(d).filter((i) => !i.start).map((i) => `<button class="tag" data-item="${i.id}" style="--c:${TYPES[i.type][1]}">${esc(i.title)}</button>`).join('')}</div>`).join('');
+=======
+  const anytime = days.map((d) => `<div>${itemsOn(d).filter((i) => !i.start).map((i) => `<button class="tag" data-item="${i.id}">${esc(i.title)}</button>`).join('')}</div>`).join('');
+>>>>>>> 729efd5c5cd229c73a5bd97735f9d8441e959ee4
   const cols = days.map((d) => `<div class="col" data-slot="${d}" data-first="${first}" style="height:${hours.length * HOUR}px">` +
     lanes(itemsOn(d).filter((i) => i.start)).map(({ i, s, e, col, cols }) => `<button class="event" data-item="${i.id}"
       style="--c:${TYPES[i.type][1]};top:${(s / 60 - first) * HOUR}px;height:${((e - s) / 60) * HOUR - 2}px;left:${(col / cols) * 100}%;width:${100 / cols}%">
@@ -275,7 +279,11 @@ function renderCalendar() {
     $('#calTitle').textContent = `${fmt(0)} to ${fmt(n - 1)} · ${n} days`;
     body.innerHTML = '<div class="trip-grid">' + Array.from({ length: n }, (_, d) => `<article class="daycard" style="--c:${dayColor(d)}">
         <button class="daycard-head" data-goto="${d}"><b>Day ${d + 1}</b><small>${esc(fmt(d))}</small></button>
+<<<<<<< HEAD
         ${itemsOn(d).map((i) => `<button class="line" data-item="${i.id}" style="--c:${dayColor(d)}"><time>${esc(i.start || '—')}</time> ${TYPES[i.type][0]} ${esc(i.title)}</button>`).join('') || '<p class="empty">Free day</p>'}
+=======
+        ${itemsOn(d).map((i) => `<button class="line" data-item="${i.id}"><time>${esc(i.start || '—')}</time> ${TYPES[i.type][0]} ${esc(i.title)}</button>`).join('') || '<p class="empty">Free day</p>'}
+>>>>>>> 729efd5c5cd229c73a5bd97735f9d8441e959ee4
       </article>`).join('') + '</div>';
   }
 }
